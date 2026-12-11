@@ -17,7 +17,7 @@ const name = computed(() => page.props.auth.user?.name ?? '');
 <template>
     <Head :title="t('sign-in.dashboard.title')" />
 
-    <h1 class="text-2xl font-semibold tracking-tight">{{ t('sign-in.dashboard.title') }}</h1>
-    <p class="mt-2">{{ t('sign-in.dashboard.greeting', { name }) }}</p>
-    <p class="mt-2 text-muted-foreground">{{ t('sign-in.dashboard.description') }}</p>
+    <h1>{{ t('sign-in.dashboard.title') }}</h1>
+    <p>{{ t('sign-in.dashboard.greeting', { name }) }}</p>
+    <p>{{ t('sign-in.dashboard.description') }}</p>
 </template>

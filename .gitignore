@@ -38,3 +38,7 @@ Thumbs.db
 /resources/js/routes/*
 /resources/js/wayfinder/*
 /bootstrap/ssr
+# design-system addon: the static Storybook build and the Playwright reports of pnpm run test:a11y
+storybook-static/
+playwright-report/
+test-results/

@@ -14,26 +14,32 @@ let page: MountedPage | undefined;
 afterEach(() => {
     page?.unmount();
     page = undefined;
+    document.body.querySelectorAll('[role="menu"]').forEach((menu) => menu.remove());
     vi.restoreAllMocks();
 });
 
 const user = { id: 1, name: 'Eva Nováková', email: 'eva@example.com', is_admin: false };
 
+/** Opens the menu the way the menu button pattern says (Enter on the button); the menu renders its items into the body. */
+async function openMenu(toggle: HTMLElement | null | undefined): Promise<void> {
+    toggle?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }));
+    await nextTick();
+    await nextTick();
+}
+
 describe('AuthenticatedLayout', () => {
     it('keeps the account menu closed until it is opened, and tells assistive technology its state', async () => {
         page = await mountPage(AuthenticatedLayout, { auth: { user } });
-        const toggle = page.container.querySelector<HTMLButtonElement>('button[aria-controls]');
+        const toggle = page.container.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
 
-        expect(toggle?.textContent?.trim()).toBe('Eva Nováková');
-        expect(toggle?.getAttribute('aria-label')).toContain('Eva Nováková');
+        expect(toggle?.textContent).toContain('Eva Nováková');
         expect(toggle?.getAttribute('aria-expanded')).toBe('false');
-        expect(page.container.querySelector('[id="' + toggle?.getAttribute('aria-controls') + '"]')).toBeNull();
+        expect(document.body.querySelector('[role="menu"]')).toBeNull();
 
-        toggle?.click();
-        await nextTick();
+        await openMenu(toggle);
 
         expect(toggle?.getAttribute('aria-expanded')).toBe('true');
-        expect(page.container.textContent).toContain('eva@example.com');
+        expect(document.body.querySelector('[role="menu"]')?.textContent).toContain('sign-in.layout.change_password');
     });
 
     it('signs out by dropping the cached pages and posting to the logout route', async () => {
@@ -41,10 +47,9 @@ describe('AuthenticatedLayout', () => {
         const post = vi.spyOn(router, 'post').mockImplementation(() => {});
         page = await mountPage(AuthenticatedLayout, { auth: { user } });
 
-        page.container.querySelector<HTMLButtonElement>('button[aria-controls]')?.click();
-        await nextTick();
-        const signOut = Array.from(page.container.querySelectorAll('button')).find(
-            (button) => button.textContent?.trim() === 'sign-in.layout.sign_out',
+        await openMenu(page.container.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]'));
+        const signOut = Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+            (item) => item.textContent?.trim() === 'sign-in.layout.sign_out',
         );
         signOut?.click();
 
